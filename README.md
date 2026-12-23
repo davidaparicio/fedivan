@@ -56,6 +56,7 @@ No API key is needed: the column uses X's official embed. That embed has been un
 
 ```
 fedivan/
+├── PROMPT.md                  # The spec: rebuilds the app from scratch
 ├── shared/types.ts            # Types of the API, used by both sides
 ├── backend/src/               # Express 5 + better-sqlite3
 │   ├── index.ts               # App setup and error handling
