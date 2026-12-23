@@ -1,0 +1,23 @@
+{
+  "name": "fedivan-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "entities": "^9.0.0",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.0.0",
+    "fedivan-shared": "*",
+    "tsx": "^4.23.16"
+  }
+}
