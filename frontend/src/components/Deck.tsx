@@ -4,8 +4,8 @@ import MergedColumn from "./MergedColumn";
 import XColumn from "./XColumn";
 
 const COLUMN_LABELS = {
-  merged: "Merged timeline",
-  x: "X List",
+  merged: "Merged Timeline",
+  x: "X — List",
 };
 type ColumnId = keyof typeof COLUMN_LABELS;
 
@@ -26,7 +26,11 @@ export default function Deck({ timeline }: { timeline: TimelineResponse }) {
   const [columns, setColumns] = useState(loadColumns);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(columns));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(columns));
+    } catch {
+      // Storage is blocked or full: the layout just will not be remembered.
+    }
   }, [columns]);
 
   function swap(a: number, b: number) {
@@ -85,8 +89,8 @@ export default function Deck({ timeline }: { timeline: TimelineResponse }) {
             <div className="min-h-0 flex-1">
               {id === "merged" && <MergedColumn posts={timeline.posts} errors={timeline.errors} />}
               {id === "x" &&
-                (timeline.xListUrl ? (
-                  <XColumn listUrl={timeline.xListUrl} />
+                (timeline.statuses.xListUrl ? (
+                  <XColumn listUrl={timeline.statuses.xListUrl} />
                 ) : (
                   <p className="p-6 pt-12 text-center text-sm text-gray-500 dark:text-gray-400">
                     No X List configured. Open settings to add one.

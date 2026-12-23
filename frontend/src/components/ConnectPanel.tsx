@@ -1,24 +1,21 @@
-import type { PlatformStatus, TimelineResponse } from "fedivan-shared";
+import type { ConnectionStatus, PlatformStatuses } from "fedivan-shared";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
+  configureXList,
   connectBluesky,
   disconnectBluesky,
   disconnectMastodon,
-  removeXList,
-  saveXList,
+  disconnectX,
   startMastodonOAuth,
 } from "../api";
 
 interface Props {
-  statuses: TimelineResponse["statuses"];
-  xListUrl?: string;
-  /** Closes the panel without reloading anything. */
-  onClose: () => void;
-  /** Called after every successful change: closes the panel and refreshes. */
+  statuses: PlatformStatuses;
+  /** Closes the panel and refreshes the timeline. */
   onDone: () => void;
 }
 
-export default function ConnectPanel({ statuses, xListUrl, onClose, onDone }: Props) {
+export default function ConnectPanel({ statuses, onDone }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -30,7 +27,7 @@ export default function ConnectPanel({ statuses, xListUrl, onClose, onDone }: Pr
     <dialog
       ref={dialogRef}
       aria-labelledby="connect-title"
-      onClose={onClose}
+      onClose={onDone}
       className="m-auto w-[calc(100%-2rem)] max-w-md space-y-4 rounded-xl bg-white p-6 text-gray-900 shadow-xl backdrop:bg-black/50 dark:bg-gray-900 dark:text-gray-100"
     >
       <div className="flex items-center justify-between">
@@ -40,15 +37,23 @@ export default function ConnectPanel({ statuses, xListUrl, onClose, onDone }: Pr
         <button
           type="button"
           aria-label="Close"
-          onClick={onClose}
+          onClick={onDone}
           className="px-2 text-xl text-gray-500 hover:text-gray-900 dark:hover:text-gray-100"
         >
           ×
         </button>
       </div>
-      <BlueskySection account={statuses.bluesky} onDone={onDone} />
-      <MastodonSection account={statuses.mastodon} onDone={onDone} />
-      <XSection listUrl={xListUrl} onDone={onDone} />
+      <BlueskySection
+        status={statuses.bluesky}
+        handle={statuses.handles.bluesky}
+        onDone={onDone}
+      />
+      <MastodonSection
+        status={statuses.mastodon}
+        handle={statuses.handles.mastodon}
+        onDone={onDone}
+      />
+      <XSection listUrl={statuses.xListUrl} onDone={onDone} />
     </dialog>
   );
 }
@@ -72,15 +77,22 @@ function useAction() {
   return { pending, error, run };
 }
 
-function BlueskySection({ account, onDone }: { account: PlatformStatus; onDone: () => void }) {
-  const [handle, setHandle] = useState("");
+interface AccountSectionProps {
+  status: ConnectionStatus;
+  /** Handle of the connected account. */
+  handle?: string;
+  onDone: () => void;
+}
+
+function BlueskySection({ status, handle, onDone }: AccountSectionProps) {
+  const [identifier, setIdentifier] = useState("");
   const [appPassword, setAppPassword] = useState("");
   const { pending, error, run } = useAction();
 
   function connect(event: FormEvent) {
     event.preventDefault();
     run(async () => {
-      await connectBluesky(handle, appPassword);
+      await connectBluesky(identifier, appPassword);
       onDone();
     });
   }
@@ -93,15 +105,15 @@ function BlueskySection({ account, onDone }: { account: PlatformStatus; onDone: 
   }
 
   return (
-    <Section title="🦋 Bluesky" badge={<AccountBadge account={account} />} error={error}>
-      {account.status === "not_connected" ? (
+    <Section title="🦋 Bluesky" badge={<AccountBadge status={status} />} error={error}>
+      {status === "not_connected" ? (
         <form onSubmit={connect} className="space-y-2">
           <TextInput
             label="Handle"
             placeholder="Handle (you.bsky.social)"
             autoComplete="username"
-            value={handle}
-            onChange={setHandle}
+            value={identifier}
+            onChange={setIdentifier}
           />
           <TextInput
             label="App password"
@@ -116,13 +128,13 @@ function BlueskySection({ account, onDone }: { account: PlatformStatus; onDone: 
           </SubmitButton>
         </form>
       ) : (
-        <DisconnectButton account={account} pending={pending} onClick={disconnect} />
+        <DisconnectButton handle={handle} pending={pending} onClick={disconnect} />
       )}
     </Section>
   );
 }
 
-function MastodonSection({ account, onDone }: { account: PlatformStatus; onDone: () => void }) {
+function MastodonSection({ status, handle, onDone }: AccountSectionProps) {
   const [instance, setInstance] = useState("");
   const { pending, error, run } = useAction();
 
@@ -146,8 +158,8 @@ function MastodonSection({ account, onDone }: { account: PlatformStatus; onDone:
   }
 
   return (
-    <Section title="🐘 Mastodon" badge={<AccountBadge account={account} />} error={error}>
-      {account.status === "not_connected" ? (
+    <Section title="🐘 Mastodon" badge={<AccountBadge status={status} />} error={error}>
+      {status === "not_connected" ? (
         <form onSubmit={connect} className="space-y-2">
           <TextInput
             label="Instance URL"
@@ -160,7 +172,7 @@ function MastodonSection({ account, onDone }: { account: PlatformStatus; onDone:
           </SubmitButton>
         </form>
       ) : (
-        <DisconnectButton account={account} pending={pending} onClick={disconnect} />
+        <DisconnectButton handle={handle} pending={pending} onClick={disconnect} />
       )}
     </Section>
   );
@@ -173,14 +185,14 @@ function XSection({ listUrl, onDone }: { listUrl?: string; onDone: () => void })
   function save(event: FormEvent) {
     event.preventDefault();
     run(async () => {
-      await saveXList(url);
+      await configureXList(url);
       onDone();
     });
   }
 
   function remove() {
     run(async () => {
-      await removeXList();
+      await disconnectX();
       onDone();
     });
   }
@@ -248,6 +260,7 @@ function Section({ title, badge, error, children }: SectionProps) {
 const BADGE_TONES = {
   good: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
   bad: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
+  warning: "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300",
   neutral: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
 };
 
@@ -255,10 +268,17 @@ function Badge({ tone, children }: { tone: keyof typeof BADGE_TONES; children: s
   return <span className={`rounded-full px-2 py-0.5 text-[11px] ${BADGE_TONES[tone]}`}>{children}</span>;
 }
 
-function AccountBadge({ account }: { account: PlatformStatus }) {
-  if (account.status === "connected") return <Badge tone="good">Connected</Badge>;
-  if (account.status === "error") return <Badge tone="bad">Error</Badge>;
-  return <Badge tone="neutral">Not connected</Badge>;
+function AccountBadge({ status }: { status: ConnectionStatus }) {
+  switch (status) {
+    case "connected":
+      return <Badge tone="good">Connected</Badge>;
+    case "error":
+      return <Badge tone="bad">Error</Badge>;
+    case "rate_limited":
+      return <Badge tone="warning">Rate limited</Badge>;
+    case "not_connected":
+      return <Badge tone="neutral">Not connected</Badge>;
+  }
 }
 
 interface TextInputProps {
@@ -303,15 +323,15 @@ function SubmitButton({ pending, color, children }: SubmitButtonProps) {
 }
 
 interface DisconnectButtonProps {
-  account: PlatformStatus;
+  handle?: string;
   pending: boolean;
   onClick: () => void;
 }
 
-function DisconnectButton({ account, pending, onClick }: DisconnectButtonProps) {
+function DisconnectButton({ handle, pending, onClick }: DisconnectButtonProps) {
   return (
     <div className="flex items-center justify-between gap-4 text-sm">
-      <span className="truncate text-gray-600 dark:text-gray-400">{account.handle}</span>
+      <span className="truncate text-gray-600 dark:text-gray-400">{handle}</span>
       <DangerButton pending={pending} onClick={onClick}>
         Disconnect
       </DangerButton>

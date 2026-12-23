@@ -4,7 +4,7 @@ A TweetDeck-style reader that merges your **Bluesky** and **Mastodon** home time
 
 ## Quick start
 
-Requires Node.js 22.12 or later.
+Requires Node.js 22.12 or later. [mise](https://mise.jdx.dev) picks the tested version, 24.22.0, from `.mise.toml`.
 
 ```bash
 cp .env.example .env
@@ -65,7 +65,7 @@ fedivan/
 │   ├── text.ts                # Mastodon HTML to plain text
 │   ├── timeline.ts            # Merge, sort, 60s cache, per-platform errors
 │   ├── platforms/             # bluesky.ts, mastodon.ts, x.ts
-│   └── routes/                # /api/auth/*, /api/timeline
+│   └── routes/                # /api/auth/*, /api/timeline, /api/status
 └── frontend/src/              # React 19 + Vite + Tailwind CSS 4
     ├── App.tsx                # Header, notices, settings panel
     ├── api.ts                 # Calls to the backend
@@ -84,8 +84,8 @@ fedivan/
 
 - **Tokens stay on the server.** The browser never receives them.
 - **Accounts survive restarts.** They are kept in SQLite, unencrypted, in a file only your user can read. The `.db`, `.db-wal` and `.db-shm` files all hold tokens: they are git-ignored and must never be committed or shared.
-- The frontend polls every 90 seconds, and the server caches each platform for 60 seconds.
-- If one platform fails, the other keeps working and the error is shown above the posts.
+- The frontend polls every 90 seconds and when its window regains focus. The server caches each platform for 60 seconds.
+- If one platform fails, the other keeps working and the error is shown above the posts. In the header, its dot turns red, or yellow if the platform is rate limiting Fedivan.
 - A Mastodon content warning is shown as a `CW:` line above the text. The text and media are not hidden.
 
 ## License

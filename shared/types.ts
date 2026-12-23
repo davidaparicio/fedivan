@@ -36,20 +36,23 @@ export interface Post {
   replyCount: number;
 }
 
-export type ConnectionStatus = "connected" | "not_connected" | "error";
+export type ConnectionStatus = "connected" | "not_connected" | "error" | "rate_limited";
+export type XConnectionStatus = "configured" | "not_configured";
 
-export interface PlatformStatus {
-  status: ConnectionStatus;
-  /** Handle of the connected account. */
-  handle?: string;
+export interface PlatformStatuses {
+  bluesky: ConnectionStatus;
+  mastodon: ConnectionStatus;
+  x: XConnectionStatus;
+  /** URL of the X List to embed, if one is configured. */
+  xListUrl?: string;
+  /** Handles of the connected accounts. */
+  handles: Partial<Record<FeedPlatform, string>>;
 }
 
 export interface TimelineResponse {
   /** Newest first. */
   posts: Post[];
-  statuses: Record<FeedPlatform, PlatformStatus>;
-  /** URL of the X List to embed, if one is configured. */
-  xListUrl?: string;
+  statuses: PlatformStatuses;
   /** One message per platform that failed. The others still return posts. */
   errors: Partial<Record<FeedPlatform, string>>;
 }

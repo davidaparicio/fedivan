@@ -1,6 +1,6 @@
-import type { ApiError, TimelineResponse } from "fedivan-shared";
+import type { ApiError, PlatformStatuses, TimelineResponse } from "fedivan-shared";
 
-async function request<T = void>(method: string, path: string, body?: object): Promise<T> {
+async function request<T = unknown>(method: string, path: string, body?: object): Promise<T> {
   const response = await fetch(`/api${path}`, {
     method,
     headers: body && { "content-type": "application/json" },
@@ -10,10 +10,11 @@ async function request<T = void>(method: string, path: string, body?: object): P
     const failure: Partial<ApiError> = await response.json().catch(() => ({}));
     throw new Error(failure.error ?? "The Fedivan API is not responding. Is the backend running?");
   }
-  return response.status === 204 ? (undefined as T) : response.json();
+  return response.json();
 }
 
 export const getTimeline = () => request<TimelineResponse>("GET", "/timeline");
+export const fetchStatus = () => request<PlatformStatuses>("GET", "/status");
 
 export const connectBluesky = (identifier: string, appPassword: string) =>
   request("POST", "/auth/bluesky", { identifier, appPassword });
@@ -23,5 +24,5 @@ export const startMastodonOAuth = (instanceUrl: string) =>
   request<{ authorizeUrl: string }>("POST", "/auth/mastodon/start", { instanceUrl });
 export const disconnectMastodon = () => request("DELETE", "/auth/mastodon");
 
-export const saveXList = (listUrl: string) => request("PUT", "/auth/x", { listUrl });
-export const removeXList = () => request("DELETE", "/auth/x");
+export const configureXList = (listUrl: string) => request("POST", "/auth/x", { listUrl });
+export const disconnectX = () => request("DELETE", "/auth/x");

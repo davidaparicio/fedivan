@@ -39,7 +39,7 @@ export default function XColumn({ listUrl }: { listUrl: string }) {
   return (
     <div className="flex h-full flex-col">
       <header className="shrink-0 border-b border-gray-200 p-3 dark:border-gray-800">
-        <h2 className="text-sm font-bold">𝕏 List</h2>
+        <h2 className="text-sm font-bold">X — List</h2>
         <p className="text-xs text-gray-500 dark:text-gray-400">
           Public posts from your List, not your Following timeline.
         </p>

@@ -1,4 +1,4 @@
-import type { ConnectionStatus } from "fedivan-shared";
+import type { ConnectionStatus, XConnectionStatus } from "fedivan-shared";
 import { useEffect, useState } from "react";
 import ConnectPanel from "./components/ConnectPanel";
 import Deck from "./components/Deck";
@@ -31,9 +31,12 @@ export default function App() {
         <h1 className="text-lg font-bold tracking-tight">Fedivan</h1>
         {data && (
           <div className="flex items-center gap-3">
-            <StatusDot label="Bluesky" status={data.statuses.bluesky.status} />
-            <StatusDot label="Mastodon" status={data.statuses.mastodon.status} />
-            <StatusDot label="X List" status={data.xListUrl ? "connected" : "not_connected"} />
+            <StatusPill label="Bluesky" status={data.statuses.bluesky} />
+            <StatusPill label="Mastodon" status={data.statuses.mastodon} />
+            <StatusPill
+              label={data.statuses.x === "configured" ? "X (configured)" : "X (not configured)"}
+              status={data.statuses.x}
+            />
             <button
               type="button"
               onClick={() => setPanelOpen(true)}
@@ -48,19 +51,25 @@ export default function App() {
       {notice && (
         <Banner text={notice} action="Dismiss" onAction={() => setNotice(undefined)} />
       )}
-      {error && <Banner text={error} action="Retry" onAction={refresh} />}
+      {data && error && <Banner text={error} action="Retry" onAction={refresh} />}
 
-      {data ? (
-        <Deck timeline={data} />
-      ) : (
-        !error && <p className="m-auto animate-pulse text-sm text-gray-500">Loading…</p>
+      {data && <Deck timeline={data} />}
+      {!data && !error && <p className="m-auto animate-pulse text-sm text-gray-500">Loading…</p>}
+      {!data && error && (
+        <div role="alert" className="m-auto p-6 text-center text-sm text-gray-500 dark:text-gray-400">
+          <p>
+            Could not load timeline.{" "}
+            <button type="button" onClick={refresh} className="text-blue-500 hover:underline">
+              Retry
+            </button>
+          </p>
+          <p className="mt-1 text-xs">{error}</p>
+        </div>
       )}
 
       {data && panelOpen && (
         <ConnectPanel
           statuses={data.statuses}
-          xListUrl={data.xListUrl}
-          onClose={() => setPanelOpen(false)}
           onDone={() => {
             setPanelOpen(false);
             refresh();
@@ -85,16 +94,21 @@ function Banner({ text, action, onAction }: { text: string; action: string; onAc
   );
 }
 
-const DOT_COLORS: Record<ConnectionStatus, string> = {
+type PillStatus = ConnectionStatus | XConnectionStatus;
+
+const DOT_COLORS: Record<PillStatus, string> = {
   connected: "bg-green-500",
+  configured: "bg-green-500",
   not_connected: "bg-gray-300 dark:bg-gray-600",
+  not_configured: "bg-gray-300 dark:bg-gray-600",
   error: "bg-red-500",
+  rate_limited: "bg-yellow-500",
 };
 
-function StatusDot({ label, status }: { label: string; status: ConnectionStatus }) {
+function StatusPill({ label, status }: { label: string; status: PillStatus }) {
   return (
     <span
-      title={`${label}: ${status.replace("_", " ")}`}
+      title={status.replace("_", " ")}
       className="hidden items-center gap-1.5 text-xs text-gray-500 sm:flex dark:text-gray-400"
     >
       <span className={`size-2 rounded-full ${DOT_COLORS[status]}`} />

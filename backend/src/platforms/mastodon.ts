@@ -80,7 +80,12 @@ export async function startMastodonOAuth(instanceUrl: string): Promise<string> {
     `${instance}/api/v1/apps`,
     {
       method: "POST",
-      body: { client_name: "Fedivan", redirect_uris: REDIRECT_URI, scopes: SCOPES },
+      body: {
+        client_name: "Fedivan",
+        redirect_uris: REDIRECT_URI,
+        scopes: SCOPES,
+        website: "https://github.com/davidaparicio/fedivan",
+      },
     },
   );
   if (!app?.client_id) throw new HttpError(502, `${instance} does not look like a Mastodon instance`);

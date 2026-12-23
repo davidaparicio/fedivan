@@ -27,7 +27,12 @@ export function useTimeline() {
   useEffect(() => {
     refresh();
     const timer = setInterval(refresh, POLL_INTERVAL_MS);
-    return () => clearInterval(timer);
+    // Browsers slow down timers in background tabs, so catch up on return.
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
   }, [refresh]);
 
   return { data, error, refresh };

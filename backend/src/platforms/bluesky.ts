@@ -82,7 +82,10 @@ export function blueskyHandle(): string | undefined {
   return credentials && `@${credentials.handle}`;
 }
 
-export async function connectBluesky(identifier: string, appPassword: string) {
+export async function connectBluesky(
+  identifier: string,
+  appPassword: string,
+): Promise<{ handle: string; did: string }> {
   try {
     const session = await requestJson<SessionResponse>(
       `${config.blueskyService}/xrpc/com.atproto.server.createSession`,
@@ -92,6 +95,7 @@ export async function connectBluesky(identifier: string, appPassword: string) {
       },
     );
     saveCredentials("bluesky", toCredentials(session));
+    return { handle: session.handle, did: session.did };
   } catch (error) {
     if (!(error instanceof UpstreamError)) throw error;
     if (error.code === "AuthFactorTokenRequired") {

@@ -12,7 +12,7 @@ app.disable("x-powered-by");
 // proxy, and other sites must not be able to call it from the browser.
 app.use(express.json());
 app.use("/api/auth", authRouter);
-app.use("/api/timeline", timelineRouter);
+app.use("/api", timelineRouter);
 
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
   let status = 500;

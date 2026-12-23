@@ -1,8 +1,12 @@
 import { Router } from "express";
-import { getTimeline } from "../timeline.js";
+import { getStatuses, getTimeline } from "../timeline.js";
 
 export const timelineRouter = Router();
 
-timelineRouter.get("/", async (_req, res) => {
+timelineRouter.get("/timeline", async (_req, res) => {
   res.json(await getTimeline());
+});
+
+timelineRouter.get("/status", (_req, res) => {
+  res.json(getStatuses());
 });

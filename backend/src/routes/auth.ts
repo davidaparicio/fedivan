@@ -15,19 +15,23 @@ function requireField(req: Request, name: string): string {
 }
 
 authRouter.post("/bluesky", async (req, res) => {
-  await connectBluesky(requireField(req, "identifier"), requireField(req, "appPassword"));
+  const account = await connectBluesky(
+    requireField(req, "identifier"),
+    requireField(req, "appPassword"),
+  );
   clearCache("bluesky");
-  res.sendStatus(204);
+  res.json({ ok: true, ...account });
 });
 
 authRouter.delete("/bluesky", (_req, res) => {
   disconnectBluesky();
   clearCache("bluesky");
-  res.sendStatus(204);
+  res.json({ ok: true });
 });
 
 authRouter.post("/mastodon/start", async (req, res) => {
-  res.json({ authorizeUrl: await startMastodonOAuth(requireField(req, "instanceUrl")) });
+  const authorizeUrl = await startMastodonOAuth(requireField(req, "instanceUrl"));
+  res.json({ ok: true, authorizeUrl });
 });
 
 // The instance sends the browser here, so answer with a redirect, not JSON.
@@ -50,15 +54,15 @@ authRouter.get("/mastodon/callback", async (req, res) => {
 authRouter.delete("/mastodon", (_req, res) => {
   disconnectMastodon();
   clearCache("mastodon");
-  res.sendStatus(204);
+  res.json({ ok: true });
 });
 
-authRouter.put("/x", (req, res) => {
+authRouter.post("/x", (req, res) => {
   saveXList(requireField(req, "listUrl"));
-  res.sendStatus(204);
+  res.json({ ok: true });
 });
 
 authRouter.delete("/x", (_req, res) => {
   removeXList();
-  res.sendStatus(204);
+  res.json({ ok: true });
 });
