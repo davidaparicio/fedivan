@@ -162,7 +162,9 @@ mention, hashtag, custom emoji, line break). The page never inserts HTML receive
   so these posts are listed but covered, with the filter's name, including for filters set to "hide".
 - **Opening a post** (FR-013): Bluesky posts open on `bsky.app`. Mastodon posts open on the reader's own
   server, where they are signed in and can reply.
-- **Media** load straight from each network, with no referrer. A content security policy limits scripts
+- **Media** load straight from each network, with no referrer. The page's rule is `same-origin`, which sends
+  none to other sites. `no-referrer` would also make browsers send `Origin: null` with Fedivan's own forms,
+  and the cross-site check refuses those with 403. A content security policy limits scripts
   to Fedivan's own.
 
 **Alternative considered**: *cleaning the HTML and inserting it*. One mistake in the cleaning would let a

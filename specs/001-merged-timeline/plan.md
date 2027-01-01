@@ -118,7 +118,8 @@ specs/001-merged-timeline/
 
 ```text
 server/
-└── index.js                     # Starts the server: address, host check, http or https
+├── index.js                     # Starts the server: address, host check, http or https
+└── config.js                    # Environment variables, read before anything is built
 src/
 ├── app.html
 ├── hooks.server.ts              # Error logging without secrets
@@ -128,15 +129,17 @@ src/
 │   │   ├── order.ts             # The ordering rule
 │   │   ├── timeline.ts          # Merging, waiting posts, gaps, recovery
 │   │   └── search.ts            # Filter and search
+│   ├── timeline-loader.svelte.ts # Asks the server for posts, keeps the page's timeline
 │   ├── components/              # Post, media, notices, filter bar, account forms
 │   └── server/
-│       ├── config.ts            # Environment variables
+│       ├── config.ts            # The settings of the running process
+│       ├── accounts.ts          # What the page may know about the accounts
 │       ├── store.ts             # Reads and writes fedivan.json
 │       ├── log.ts
 │       └── networks/
 │           ├── types.ts         # The network contract
 │           ├── bluesky/         # auth.ts, client.ts, normalize.ts
-│           └── mastodon/        # auth.ts, client.ts, normalize.ts
+│           └── mastodon/        # address.ts, http.ts, auth.ts, client.ts, normalize.ts
 └── routes/
     ├── +page.svelte             # The timeline
     ├── accounts/                # Connect and disconnect

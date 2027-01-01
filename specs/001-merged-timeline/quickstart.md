@@ -1,7 +1,7 @@
 # Quickstart: Checking the Merged Timeline
 
-How to prove that the feature works once it is built. The commands describe the finished feature; none of
-them exists yet.
+How to prove that the feature works once it is built. So far, the automated checks, the start with Node.js
+and the Mastodon part of section 1 work. Docker, Bluesky, and sections 2 and 3 describe what is still to come.
 
 ## Prerequisites
 
