@@ -1,0 +1,10 @@
+{
+  "extends": "$app/tsconfig",
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "types": ["node", "$app/types"]
+  },
+  "include": ["src", "server", "tests", "*.ts"]
+}
