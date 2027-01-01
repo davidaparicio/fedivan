@@ -1,0 +1,12 @@
+{
+  "name": "fedivan-trial-bluesky-sign-in",
+  "private": true,
+  "description": "One-off check that Bluesky lets Fedivan read the timeline with a single read permission",
+  "type": "module",
+  "engines": {
+    "node": ">=22.17"
+  },
+  "dependencies": {
+    "@atproto/oauth-client-node": "0.7.0"
+  }
+}
