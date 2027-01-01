@@ -79,6 +79,8 @@ describe('the built server', () => {
     const policy = String(headers['content-security-policy']);
     expect(policy).toMatch(/script-src 'self' 'nonce-[^']+'/);
     expect(policy).not.toMatch(/script-src[^;]*unsafe/);
+    // Chrome applies this to the redirect from the form to a network's sign-in page.
+    expect(policy).toContain("form-action 'self' https:");
     expect(policy).toContain("frame-ancestors 'none'");
     expect(headers['x-content-type-options']).toBe('nosniff');
     expect(headers['referrer-policy']).toBe('same-origin');

@@ -33,6 +33,15 @@ export const test = base.extend<{ mastodon: FakeMastodon; fedivan: Fedivan; outs
         }
         return route.fulfill({ contentType: 'text/html', body: `<h1>${url.host}</h1>` });
       });
+      // Playwright does not see where a redirect leads, so the one to the sign-in page is replaced by a page
+      // that goes there. The policy that allows the real redirect is checked in server.test.ts.
+      await context.route(/\/accounts\?\/connect$/, async (route) => {
+        const answer = await route.fetch({ maxRedirects: 0 });
+        const address = answer.headers().location;
+        if (!address) return route.fulfill({ response: answer });
+        const target = address.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+        return route.fulfill({ contentType: 'text/html', body: `<meta http-equiv="refresh" content="0;url=${target}">` });
+      });
       await use(asked);
     },
     { auto: true }
